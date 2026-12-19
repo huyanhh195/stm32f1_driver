@@ -15,5 +15,11 @@
 #define RCC_APB2ENR_CLK_IOD (1U << 5) // I/O port D clock enable
 #define RCC_APB2ENR_CLK_IOE (1U << 6) // I/O port E clock enable
 
+#define ADC_IF_1 1 // ADC 1 interface
+#define ADC_IF_2 2 // ADC 2 interface
+
+#define TIMER_IF_2 2 // Timer 2 interface
+
 bool rcc_system_clock_init(void);
 bool rcc_gpio_clock_enable(st_gpio_def_t *gpiox);
+bool rcc_adc_clock_enable(st_gpio_def_t *gpiox, uint8_t adc_x);

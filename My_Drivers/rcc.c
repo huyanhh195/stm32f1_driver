@@ -69,3 +69,57 @@ bool rcc_gpio_clock_enable(st_gpio_def_t *gpiox)
 
     return ret_val;
 }
+
+bool rcc_adc_clock_enable(st_gpio_def_t *gpiox, uint8_t adc_x)
+{
+    uint32_t clk_mask = 0x0U;
+    bool     ret_val  = true;
+
+    if (NULL == gpiox)
+    {
+        return false;
+    }
+
+    /* Enable clock for gpio periperal */
+    rcc_gpio_clock_enable(gpiox);
+
+    switch (adc_x)
+    {
+        case ADC_IF_1:
+            clk_mask = 1U << 9;
+            break;
+
+        case ADC_IF_2:
+            clk_mask = 1U << 10;
+            break;
+
+        default:
+            break;
+    }
+
+    /* Enable the clock for GPIO port */
+    set_bit(&RCC_PERIPH->APB2ENR, clk_mask);
+
+    return ret_val;
+}
+
+bool rcc_timer_clock_enable(uint8_t timer_x)
+{
+    uint32_t clk_mask = 0x0U;
+    bool     ret_val  = true;
+
+    switch (timer_x)
+    {
+        case TIMER_IF_2:
+            clk_mask = 1U << 0; // TIM2 timer clock enable
+            break;
+
+        default:
+            break;
+    }
+
+    /* Enable the clock for GPIO port */
+    set_bit(&RCC_PERIPH->APB1ENR, clk_mask);
+
+    return ret_val;
+}

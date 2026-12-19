@@ -15,12 +15,12 @@ static inline bool is_gpio_pin(uint32_t pin)
     return ret_val;
 }
 
-bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
+bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config)
 {
     bool ret_val = true;
 
     /* Check valid input parameters */
-    if (NULL == gpiox || NULL == gpio_init || !is_gpio_pin(gpio_init->pin))
+    if (NULL == gpiox || NULL == gpio_config || !is_gpio_pin(gpio_config->pin))
     {
         return false;
     }
@@ -32,7 +32,7 @@ bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
     }
 
     /* Configure pin mode */
-    if (!gpio_set_mode(gpiox, gpio_init))
+    if (!gpio_set_mode(gpiox, gpio_config))
     {
         ret_val = false;
     }
@@ -41,14 +41,14 @@ bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
 }
 
 // Handle IT mode
-bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
+bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config)
 {
     uint32_t config  = 0x0U;
     uint32_t pin_pos = 0x0U;
     bool     ret_val = true;
 
     /* Check valid input parameters */
-    if (NULL == gpiox || !is_gpio_pin(gpio_init->pin))
+    if (NULL == gpiox || !is_gpio_pin(gpio_config->pin))
     {
         return false;
     }
@@ -56,7 +56,7 @@ bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
     /* Configure GPIO pin mode */
     for (uint8_t i = 0; i < GPIO_NUM_MAX; i++)
     {
-        if (gpio_init->pin & (1U << i))
+        if (gpio_config->pin & (1U << i))
         {
             /* Select register */
             volatile uint32_t *reg = NULL;
@@ -70,7 +70,7 @@ bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
             }
 
             /* Get configuration pin mode */
-            e_gpio_mode_t mode = (e_gpio_mode_t)gpio_init->mode;
+            e_gpio_mode_t mode = (e_gpio_mode_t)gpio_config->mode;
             switch (mode)
             {
                 case MY_GPIO_MODE_ANALOG:
@@ -122,7 +122,7 @@ bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
                                    (mode == MY_GPIO_MODE_ALT_PP) || (mode == MY_GPIO_MODE_ALT_OD));
             if (is_output_mode)
             {
-                gpio_set_speed(gpiox, gpio_init);
+                gpio_set_speed(gpiox, gpio_config);
             }
         }
     }
@@ -130,14 +130,14 @@ bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
     return ret_val;
 }
 
-bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
+bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config)
 {
     uint32_t mode_pos = 0x0U;
     uint32_t config   = 0x0U;
     bool     ret_val  = true;
 
     /* Check valid input-parameters */
-    if (NULL == gpiox || !is_gpio_pin(gpio_init->pin))
+    if (NULL == gpiox || !is_gpio_pin(gpio_config->pin))
     {
         return false;
     }
@@ -146,7 +146,7 @@ bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
     for (uint8_t i = 0; i < GPIO_NUM_MAX; i++)
     {
         /* Check if the pin is selected */
-        if (gpio_init->pin & (1U << i))
+        if (gpio_config->pin & (1U << i))
         {
             /* Select register */
             volatile uint32_t *reg = NULL;
@@ -163,7 +163,7 @@ bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init)
             mode_pos = (i % 8U) * 4U;
 
             /* Get speed configuration */
-            switch ((e_gpio_speed_t)gpio_init->speed)
+            switch ((e_gpio_speed_t)gpio_config->speed)
             {
                 case MY_GPIO_SPEED_LOW:
                     config = 0x2U; // MODE = 10
@@ -237,7 +237,7 @@ void gpio_write(st_gpio_def_t *gpiox, uint32_t pin, e_gpio_state_t state)
     }
 }
 
-void gpio_toggle(st_gpio_def_t *gpiox, uint32_t pin, uint8_t delay_ms)
+void gpio_toggle(st_gpio_def_t *gpiox, uint32_t pin)
 {
     /* Check valid input-parameters */
     if (NULL == gpiox || !is_gpio_pin(pin))
@@ -255,6 +255,11 @@ void gpio_toggle(st_gpio_def_t *gpiox, uint32_t pin, uint8_t delay_ms)
     {
         gpio_write(gpiox, pin, GPIO_STATE_HIGH);
     }
+}
+
+void gpio_toggle_delay(st_gpio_def_t *gpiox, uint32_t pin, uint8_t delay_ms)
+{
+    gpio_toggle(gpiox, pin);
 
     /* Todo: Implement delay */
     HAL_Delay(delay_ms);

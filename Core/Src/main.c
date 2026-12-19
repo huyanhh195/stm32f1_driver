@@ -23,6 +23,8 @@
 /* USER CODE BEGIN Includes */
 #include "rcc.h"
 #include "gpio.h"
+#include "adc.h"
+#include "timer.h"
 
 /* USER CODE END Includes */
 
@@ -33,6 +35,9 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+// #define DEBUG_GPIO
+// #define DEBUG_ADC
+#define DEBUG_TIMER_BASE_POLLING
 
 /* USER CODE END PD */
 
@@ -44,19 +49,31 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+// Variable for debug GPIO
 e_gpio_state_t state;
+
+// Variable for debug ADC
+st_adc_handle_t g_adc_handle;
+uint16_t        value   = 0;
+float           voltage = 0;
+
+// Variable for debug TIMER
+st_timer_handle_t g_timer_handle;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void        SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
-
+void init_my_gpio(void);
+void init_adc_pa0(void);
+void init_basic_timer(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void init_my_gpio(void);
+
 /* USER CODE END 0 */
 
 /**
@@ -89,7 +106,17 @@ int main(void)
     /* Initialize all configured peripherals */
     MX_GPIO_Init();
     /* USER CODE BEGIN 2 */
+#ifdef DEBUG_GPIO
     init_my_gpio();
+#elif defined(DEBUG_ADC)
+    init_adc_pa0();
+#elif defined(DEBUG_TIMER_BASE_POLLING)
+    init_basic_timer();
+    init_my_gpio();
+
+    timer_base_start(&g_timer_handle);
+
+#endif
     /* USER CODE END 2 */
 
     /* Infinite loop */
@@ -99,6 +126,7 @@ int main(void)
         /* USER CODE END WHILE */
 
         /* USER CODE BEGIN 3 */
+#ifdef DEBUG_GPIO // debug gpio peripheral
         gpio_write(GPIO_PORT_C, GPIO_13, GPIO_STATE_HIGH);
         HAL_Delay(100);
         state = gpio_read(GPIO_PORT_C, GPIO_13);
@@ -106,7 +134,21 @@ int main(void)
         state = gpio_read(GPIO_PORT_C, GPIO_13);
         HAL_Delay(100);
 
-        // gpio_toggle(GPIO_PORT_C, GPIO_13, 100);
+#elif defined(DEBUG_ADC)                // debug adc peripheral
+        if (EC_OK == adc_read_data(&g_adc_handle, &value, 500))
+        {
+            voltage = (value * 3.3f) / 4095.0f;
+        }
+
+        HAL_Delay(100);
+#elif defined(DEBUG_TIMER_BASE_POLLING) // debug timer base polling
+        if (timer_base_get_flag_update(&g_timer_handle))
+        {
+            gpio_toggle(GPIO_PORT_C, GPIO_13);
+            timer_base_clear_flag_update(&g_timer_handle);
+        }
+
+#endif
     }
     /* USER CODE END 3 */
 }
@@ -170,9 +212,36 @@ void init_my_gpio()
 {
     rcc_gpio_clock_enable(GPIO_PORT_C);
 
-    const st_gpio_init_def_t gpio_pin_13 = {.pin = GPIO_13, .mode = MY_GPIO_MODE_OUT_PP, .speed = MY_GPIO_SPEED_LOW};
+    const st_gpio_config_t gpio_pin_13 = {.pin = GPIO_13, .mode = MY_GPIO_MODE_OUT_PP, .speed = MY_GPIO_SPEED_LOW};
     gpio_init(GPIO_PORT_C, &gpio_pin_13);
 }
+
+void init_adc_pa0()
+{
+    rcc_adc_clock_enable(GPIO_PORT_A, ADC_IF_1);
+
+    const st_gpio_config_t gpio_pin_0 = {.pin = GPIO_0, .mode = MY_GPIO_MODE_ANALOG, .speed = MY_GPIO_SPEED_LOW};
+    gpio_init(GPIO_PORT_A, &gpio_pin_0);
+
+    st_adc_config_t adc_config = {.data_alignment = ADC_CR2_ALIGN_MASK};
+
+    g_adc_handle.p_adc        = ADC1_PERIPH;
+    g_adc_handle.p_adc_config = adc_config;
+
+    adc_init(&g_adc_handle);
+}
+
+void init_basic_timer()
+{
+    rcc_timer_clock_enable(TIMER_IF_2);
+
+    g_timer_handle.p_timer                     = TIMER2;
+    g_timer_handle.timer_base_config.prescaler = 7999;
+    g_timer_handle.timer_base_config.period    = 9999;
+
+    timer_base_init(&g_timer_handle);
+}
+
 /* USER CODE END 4 */
 
 /**

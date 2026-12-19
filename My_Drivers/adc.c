@@ -1,6 +1,5 @@
 #include "adc.h"
 #include "register_helpers.h"
-#include "register_defs.h"
 
 static inline bool is_adc_valid(st_adc_handle_t *handle)
 {
@@ -177,8 +176,8 @@ e_error_code_t adc_calib()
     // {
     //     /* Wait for HW clear this bit */
     // }
-	
-	return EC_OK;
+
+    return EC_OK;
 }
 
 uint32_t adc_get_value(st_adc_handle_t *handle)

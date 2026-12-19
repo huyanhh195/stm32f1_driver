@@ -35,7 +35,7 @@
 #define GPIO_NUM_MAX (16U)
 
 /** 
-  * @brief GPIO init struct definition
+  * @brief GPIO config struct definition
   */
 typedef struct
 {
@@ -44,7 +44,7 @@ typedef struct
     uint32_t pull;      // GPIO pin pull-up/down configuration
     uint32_t speed;     // GPIO pin speed
     uint32_t alternate; // GPIO pin alternate function
-} st_gpio_init_def_t;
+} st_gpio_config_t;
 
 /** 
   * @brief GPIO Pin mode
@@ -81,26 +81,26 @@ typedef enum
 /**
   * @brief  Initializes the GPIO pin
   * @param  gpiox: specifies the GPIO pin
-  * @param  gpio_init: specifies the configuration of the GPIO pin
+  * @param  gpio_config: specifies the configuration of the GPIO pin
   * @retval true if successful, false otherwise
   */
-bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init);
+bool gpio_init(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config);
 
 /**
   * @brief  Configures mode for the GPIO pin
   * @param  gpiox: specifies the GPIO pin
-  * @param  gpio_init: specifies the configuration of the GPIO pin
+  * @param  gpio_config: specifies the configuration of the GPIO pin
   * @retval true if successful, false otherwise
   */
-bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init);
+bool gpio_set_mode(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config);
 
 /**
   * @brief  Configures speed for the GPIO pin
   * @param  gpiox: specifies the GPIO
-  * @param  gpio_init: specifies the configuration of the GPIO pin
+  * @param  gpio_config: specifies the configuration of the GPIO pin
   * @retval true if successful, false otherwise
   */
-bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_init_def_t *gpio_init);
+bool gpio_set_speed(st_gpio_def_t *gpiox, const st_gpio_config_t *gpio_config);
 
 /**
   * @brief  Reads the specified GPIO port pin
@@ -127,9 +127,18 @@ void gpio_write(st_gpio_def_t *gpiox, uint32_t pin, e_gpio_state_t state);
   * @param  gpiox: specifies the GPIO pin
   * @param  pin: specifies the port bit to toggle.
   *             This parameter can be GPIO_x where x can be (0..15)
+  * @retval None.
+  */
+void gpio_toggle(st_gpio_def_t *gpiox, uint32_t pin);
+
+/**
+  * @brief  Toggles the specified GPIO port pin with a delay
+  * @param  gpiox: specifies the GPIO pin
+  * @param  pin: specifies the port bit to toggle.
+  *             This parameter can be GPIO_x where x can be (0..15)
   * @param  delay_ms: specifies delay in ms
   * @retval None.
   */
-void gpio_toggle(st_gpio_def_t *gpiox, uint32_t pin, uint8_t delay_ms);
+void gpio_toggle_delay(st_gpio_def_t *gpiox, uint32_t pin, uint8_t delay_ms);
 
 #endif /* GPIO_H */

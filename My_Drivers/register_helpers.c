@@ -27,7 +27,25 @@ void clear_register(volatile uint32_t *reg)
         return;
     }
 
-    *reg = 0x0;
+    *reg = 0x0U;
+}
+
+void modify_register(volatile uint32_t *reg, uint32_t clear_mask, uint32_t set_mask)
+{
+    if (NULL == reg)
+    {
+        return;
+    }
+
+    uint32_t reg_value = read_register(reg);
+
+    /* Clear the specified bits*/
+    reg_value &= ~clear_mask;
+
+    /* Set the specified bits */
+    reg_value |= set_mask;
+
+    write_register(reg, reg_value);
 }
 
 void set_bit(volatile uint32_t *reg, uint32_t mask)
@@ -37,10 +55,10 @@ void set_bit(volatile uint32_t *reg, uint32_t mask)
         return;
     }
 
-    volatile uint32_t reg_tmp  = read_register(reg);
-    reg_tmp                   |= mask;
+    volatile uint32_t reg_value  = read_register(reg);
+    reg_value                   |= mask;
 
-    write_register(reg, reg_tmp);
+    write_register(reg, reg_value);
 }
 
 void clear_bit(volatile uint32_t *reg, uint32_t mask)
@@ -50,10 +68,10 @@ void clear_bit(volatile uint32_t *reg, uint32_t mask)
         return;
     }
 
-    volatile uint32_t reg_tmp  = read_register(reg);
-    reg_tmp                   &= ~mask;
+    volatile uint32_t reg_value  = read_register(reg);
+    reg_value                   &= ~mask;
 
-    write_register(reg, reg_tmp);
+    write_register(reg, reg_value);
 }
 
 void toggle_bit(volatile uint32_t *reg, uint32_t mask)
@@ -63,10 +81,10 @@ void toggle_bit(volatile uint32_t *reg, uint32_t mask)
         return;
     }
 
-    volatile uint32_t reg_tmp  = read_register(reg);
-    reg_tmp                   ^= mask;
+    volatile uint32_t reg_value  = read_register(reg);
+    reg_value                   ^= mask;
 
-    write_register(reg, reg_tmp);
+    write_register(reg, reg_value);
 }
 
 bool check_bit(volatile const uint32_t *reg, uint32_t mask)
@@ -76,7 +94,7 @@ bool check_bit(volatile const uint32_t *reg, uint32_t mask)
         return false;
     }
 
-    volatile uint32_t reg_tmp = read_register(reg);
+    volatile uint32_t reg_value = read_register(reg);
 
-    return ((reg_tmp & mask) != 0);
+    return ((reg_value & mask) != 0);
 }
